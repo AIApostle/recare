@@ -1099,7 +1099,21 @@ class RecareAgentOrchestrator:
                     completion_reply = f"I entered '{val}' into the field for you."
 
             if not candidate_el:
-                meaningful_words = [w for w in re.findall(r"[a-z0-9]+", req_lower) if len(w) > 2 and w not in STOP_WORDS]
+                raw_words = [w for w in re.findall(r"[a-z0-9]+", req_lower) if len(w) > 2 and w not in STOP_WORDS]
+                meaningful_words = []
+                for w in raw_words:
+                    meaningful_words.append(w)
+                    # Handle common typos and compound words like pagehere -> page; formpage -> form; pagee -> page
+                    if w.endswith("here") and len(w) > 4:
+                        meaningful_words.append(w[:-4])
+                    if w.endswith("page") and len(w) > 4:
+                        meaningful_words.append(w[:-4])
+                    if w.endswith("ee") and len(w) > 3:
+                        meaningful_words.append(w[:-1])
+                    if w == "pen":  # common typo for 'open'
+                        meaningful_words.append("open")
+
+                meaningful_words = [w for w in dict.fromkeys(meaningful_words) if w not in STOP_WORDS]
                 best_match = None
                 best_score = 0
                 for el in elements:
@@ -1110,11 +1124,13 @@ class RecareAgentOrchestrator:
                         if acc_name == w:
                             score += 10
                         elif re.search(rf"\b{re.escape(w)}\b", acc_name):
-                            score += 6
+                            score += 7
                         elif w in acc_name:
-                            score += 3
+                            score += 4
+                        elif re.search(rf"\b{re.escape(w)}\b", href) or f"{w}." in href:
+                            score += 8
                         elif w in href:
-                            score += 1
+                            score += 3
                     if score > best_score:
                         best_score = score
                         best_match = el

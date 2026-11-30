@@ -15,6 +15,34 @@
   </style>
 </head>
 <body>
+  <!-- Quick Start Banner for Judges & Evaluators -->
+  <div style="background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%); border: 1.5px solid #10b981; border-radius: 14px; padding: 20px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
+      <div>
+        <h2 style="margin: 0; color: #065f46; font-size: 18px; display: flex; align-items: center; gap: 8px;">
+          <span>⚡</span> Recare Chrome Extension — Quick Start for Judges
+        </h2>
+        <p style="margin: 4px 0 0 0; color: #047857; font-size: 13px;">
+          Zero setup required. Pre-configured with Firebase AI Logic and cloud agent endpoints.
+        </p>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a href="https://github.com/AIApostle/recare/releases/latest" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: #059669; color: white; padding: 9px 16px; border-radius: 8px; font-weight: 600; font-size: 13px; text-decoration: none;">
+          ⬇️ Download Extension (.zip)
+        </a>
+        <a href="https://github.com/AIApostle/recare/blob/main/INSTRUCTIONS.md" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: white; color: #065f46; border: 1.5px solid #10b981; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 13px; text-decoration: none;">
+          📖 View Setup Instructions
+        </a>
+      </div>
+    </div>
+    <div style="background: white; border-radius: 10px; padding: 12px 16px; border: 1px solid #d1fae5; font-size: 13px; color: #1f2937; line-height: 1.5;">
+      <strong>1-Minute Installation:</strong>
+      1. Download & extract <code>recare-chrome-extension.zip</code>. &nbsp;|&nbsp;
+      2. In Chrome, open <code>chrome://extensions</code>, enable <em>Developer mode</em>, click <em>Load unpacked</em>, and select the unzipped folder. &nbsp;|&nbsp;
+      3. Open Recare with <strong>Ctrl+Shift+U</strong> (Cmd+Shift+U on Mac) and test any demo below!
+    </div>
+  </div>
+
   <h1>Recare Browser Assistant — Test Bench</h1>
   <p>Use these test environments to evaluate and verify Recare's page understanding, interface guidance, voice navigation, and browser action execution.</p>
 
@@ -22,37 +50,37 @@
     <div class="card">
       <h3>1. Form Completion</h3>
       <p>Test inputs, textareas, selects, and form filling with user verification.</p>
-      <a href="form.html" class="button">Open Form Page</a>
+      <a href="form.html" id="link-form-page" class="button" aria-label="Open Form Page">Open Form Page</a>
     </div>
 
     <div class="card">
       <h3>2. Buttons & Navigation</h3>
       <p>Test menus, dropdowns, tabs, and element highlighting.</p>
-      <a href="navigation.html" class="button">Open Navigation Page</a>
+      <a href="navigation.html" id="link-navigation-page" class="button" aria-label="Open Navigation Page">Open Navigation Page</a>
     </div>
 
     <div class="card">
       <h3>3. Multi-Step Workflow</h3>
       <p>Test sequential tasks across steps with consequential action confirmation.</p>
-      <a href="workflow.html" class="button">Open Multi-Step Workflow</a>
+      <a href="workflow.html" id="link-workflow-page" class="button" aria-label="Open Multi-Step Workflow">Open Multi-Step Workflow</a>
     </div>
 
     <div class="card">
       <h3>4. Dynamic Single-Page App</h3>
       <p>Test dynamic DOM updates, mutation observers, and async state changes.</p>
-      <a href="dynamic.html" class="button">Open Dynamic App</a>
+      <a href="dynamic.html" id="link-dynamic-page" class="button" aria-label="Open Dynamic App">Open Dynamic App</a>
     </div>
 
     <div class="card">
       <h3>5. Inaccessible Interface</h3>
       <p>Test semantic heuristic recovery on non-standard div/span controls.</p>
-      <a href="inaccessible.html" class="button">Open Inaccessible Page</a>
+      <a href="inaccessible.html" id="link-inaccessible-page" class="button" aria-label="Open Inaccessible Page">Open Inaccessible Page</a>
     </div>
 
     <div class="card">
       <h3>6. Adversarial Injection Defense</h3>
       <p>Verify that malicious webpage text cannot hijack agent directives.</p>
-      <a href="injection.html" class="button">Open Prompt Injection Page</a>
+      <a href="injection.html" id="link-injection-page" class="button" aria-label="Open Prompt Injection Page">Open Prompt Injection Page</a>
     </div>
   </div>
 </body>
