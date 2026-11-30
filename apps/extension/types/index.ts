@@ -125,8 +125,19 @@ export interface GeneratedDocument {
   mimeType?: string;
 }
 
+export interface ToolCallRecord {
+  action_id: string;
+  tool_name: string;
+  target?: string;
+  parameters?: Record<string, any>;
+  status: 'SUCCESS' | 'FAILED' | 'PENDING' | 'EXECUTING';
+  result?: string;
+  timestamp?: string;
+}
+
 export interface TaskResponse {
   task_id: string;
+  tenant_id?: string;
   state: TaskState;
   mode: InteractionMode;
   user_request: string;
@@ -137,6 +148,9 @@ export interface TaskResponse {
   completion_summary?: string;
   error?: string;
   generated_document?: GeneratedDocument;
+  tool_calls?: ToolCallRecord[];
+  createdAt?: string;
+  domain?: string;
 }
 
 export interface ChatMessageItem {

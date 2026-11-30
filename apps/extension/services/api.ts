@@ -78,16 +78,139 @@ export class RecareApiClient {
     }
   }
 
-  static async listTasks(limit: number = 20): Promise<TaskResponse[]> {
+  static async listTasks(limit: number = 25): Promise<TaskResponse[]> {
+    let remoteList: TaskResponse[] = [];
     try {
       const baseUrl = await getApiBaseUrl();
       const headers = await getHeaders();
       const res = await fetch(`${baseUrl}/api/v1/tasks?limit=${limit}`, { headers });
-      if (!res.ok) return [];
-      return await res.json();
+      if (res.ok) {
+        remoteList = await res.json();
+      }
     } catch {
-      return [];
+      // Backend not reached or offline
     }
+
+    // Merge with locally recorded tasks so all on-device and chat actions are always visible
+    const localTasks = await StorageService.getTasks();
+    const taskMap = new Map<string, TaskResponse>();
+
+    // 1. Put remote tasks first
+    for (const rt of remoteList) {
+      taskMap.set(rt.task_id, rt);
+    }
+
+    // 2. Overlay / add local tasks
+    for (const lt of localTasks) {
+      const existing = taskMap.get(lt.task_id);
+      if (existing) {
+        // Merge tool calls
+        const mergedCalls = [...(existing.tool_calls || [])];
+        const existingCallIds = new Set(mergedCalls.map((c) => c.action_id));
+        for (const tc of lt.tool_calls || []) {
+          if (!existingCallIds.has(tc.id)) {
+            mergedCalls.push({
+              action_id: tc.id,
+              tool_name: tc.tool_name,
+              target: tc.target,
+              parameters: tc.parameters,
+              status: tc.status,
+              result: tc.result,
+              timestamp: tc.timestamp,
+            });
+          }
+        }
+        taskMap.set(lt.task_id, {
+          ...existing,
+          tool_calls: mergedCalls,
+        });
+      } else {
+        taskMap.set(lt.task_id, {
+          task_id: lt.task_id,
+          state: lt.state as any,
+          mode: lt.mode as any,
+          user_request: lt.user_request,
+          completion_summary: lt.completion_summary,
+          error: lt.error,
+          domain: lt.domain,
+          createdAt: lt.createdAt,
+          tool_calls: (lt.tool_calls || []).map((tc) => ({
+            action_id: tc.id,
+            tool_name: tc.tool_name,
+            target: tc.target,
+            parameters: tc.parameters,
+            status: tc.status,
+            result: tc.result,
+            timestamp: tc.timestamp,
+          })),
+        });
+      }
+    }
+
+    return Array.from(taskMap.values());
+  }
+
+  static async deleteTaskRemote(taskId: string): Promise<void> {
+    await StorageService.deleteTask(taskId);
+    try {
+      const baseUrl = await getApiBaseUrl();
+      const headers = await getHeaders();
+      await fetch(`${baseUrl}/api/v1/tasks/${taskId}`, {
+        method: 'DELETE',
+        headers,
+      });
+    } catch {}
+  }
+
+  static async recordAction(data: {
+    taskId?: string;
+    userRequest?: string;
+    mode?: string;
+    toolName: string;
+    target?: string;
+    parameters?: Record<string, any>;
+    status?: 'SUCCESS' | 'FAILED' | 'PENDING' | 'EXECUTING';
+    result?: string;
+    currentUrl?: string;
+    currentDomain?: string;
+    pageTitle?: string;
+  }): Promise<void> {
+    // 1. Immediately store in extension local storage
+    await StorageService.recordToolCall({
+      taskId: data.taskId,
+      userRequest: data.userRequest,
+      mode: data.mode,
+      domain: data.currentDomain,
+      url: data.currentUrl,
+      toolName: data.toolName,
+      target: data.target,
+      parameters: data.parameters,
+      status: data.status,
+      result: data.result,
+    });
+
+    // 2. Fire-and-forget sync to backend database
+    try {
+      const baseUrl = await getApiBaseUrl();
+      const headers = await getHeaders();
+      await fetch(`${baseUrl}/api/v1/tasks/record-action`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          task_id: data.taskId,
+          user_request: data.userRequest,
+          mode: data.mode || 'assist',
+          tool_name: data.toolName,
+          target: data.target,
+          parameters: data.parameters,
+          status: data.status || 'SUCCESS',
+          result: data.result,
+          current_url: data.currentUrl,
+          current_domain: data.currentDomain,
+          page_title: data.pageTitle,
+        }),
+      });
+    } catch {}
   }
 
   static async connectRealtime(): Promise<void> {

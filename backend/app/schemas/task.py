@@ -32,6 +32,28 @@ class TaskCreate(BaseModel):
     page_context: Optional[PageContext] = Field(None, description="Initial active page context")
     tenant_id: Optional[str] = Field(None, description="Stable device or user tenant ID for multi-tenant isolation")
 
+class ToolCallRecord(BaseModel):
+    action_id: str = Field(..., description="Action UUID")
+    tool_name: str = Field(..., description="CLICK, FILL, SCROLL, NAVIGATE, SEARCH, HIGHLIGHT, RESEARCH, etc.")
+    target: Optional[str] = Field(None, description="Accessible control name or CSS selector")
+    parameters: Optional[Dict[str, Any]] = Field(None, description="Tool parameters e.g. text value, deltaY, submit")
+    status: str = Field("SUCCESS", description="SUCCESS, FAILED, PENDING, EXECUTING")
+    result: Optional[str] = Field(None, description="Observation or error message")
+    timestamp: Optional[str] = Field(None, description="ISO timestamp")
+
+class RecordActionRequest(BaseModel):
+    task_id: Optional[str] = Field(None, description="Existing task ID or generate new")
+    user_request: Optional[str] = Field(None, description="Description of the user prompt or action")
+    mode: Optional[str] = Field("assist", description="Interaction mode")
+    tool_name: str = Field(..., description="Action/tool type e.g. CLICK, FILL, SCROLL, NAVIGATE, HIGHLIGHT")
+    target: Optional[str] = Field(None, description="Target label or description")
+    parameters: Optional[Dict[str, Any]] = Field(None, description="Payload/value/deltaY")
+    status: str = Field("SUCCESS", description="SUCCESS or FAILED")
+    result: Optional[str] = Field(None, description="Observation or status note")
+    current_url: Optional[str] = Field(None, description="Active page URL")
+    current_domain: Optional[str] = Field(None, description="Active page domain")
+    page_title: Optional[str] = Field(None, description="Active page title")
+
 class TaskResponse(BaseModel):
     task_id: str = Field(..., description="Unique task identifier")
     tenant_id: Optional[str] = Field(None, description="Stable device or user tenant ID")
@@ -45,3 +67,4 @@ class TaskResponse(BaseModel):
     completion_summary: Optional[str] = Field(None, description="Summary when task completes")
     error: Optional[str] = Field(None, description="Error explanation if task failed")
     generated_document: Optional[Dict[str, Any]] = Field(None, description="Synthesized research report or document file")
+    tool_calls: List[ToolCallRecord] = Field(default_factory=list, description="Historical tool calls executed in this task")

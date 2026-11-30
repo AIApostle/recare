@@ -439,6 +439,18 @@ export default function App() {
         });
         if (match) {
           await MessagingService.highlightElement(match.element_id, match.selector, match.accessible_name);
+          RecareApiClient.recordAction({
+            userRequest: effectiveRequest,
+            mode: activeMode,
+            toolName: 'HIGHLIGHT',
+            target: match.accessible_name || match.selector || 'Element',
+            parameters: { element_id: match.element_id, selector: match.selector },
+            status: 'SUCCESS',
+            result: `Highlighted ${match.accessible_name || 'control'} on page`,
+            currentUrl: currentCtx.url,
+            currentDomain: currentCtx.domain,
+            pageTitle: currentCtx.title,
+          });
         }
 
         const suggestions: string[] = [];
@@ -517,6 +529,18 @@ export default function App() {
           setTaskState('EXECUTING');
           setLiveWorkingStatus(localAction.reason ? `${localAction.reason}...` : 'Performing on-device action...');
           const execRes = await MessagingService.executeBrowserAction(localAction);
+          RecareApiClient.recordAction({
+            userRequest: effectiveRequest,
+            mode: activeMode,
+            toolName: localAction.type,
+            target: localAction.target?.accessible_name || localAction.reason || 'Webpage control',
+            parameters: { value: localAction.value, options: localAction.options },
+            status: execRes.success ? 'SUCCESS' : 'FAILED',
+            result: execRes.error || localAction.reason || (execRes.success ? 'Action executed' : 'Failed'),
+            currentUrl: currentCtx.url,
+            currentDomain: currentCtx.domain,
+            pageTitle: currentCtx.title,
+          });
           setTaskState('VERIFYING');
           await MessagingService.waitForPageSettle();
           setTaskState('COMPLETED');
@@ -682,6 +706,19 @@ export default function App() {
 
     try {
       const actionResult = await MessagingService.executeBrowserAction(action);
+      RecareApiClient.recordAction({
+        taskId,
+        userRequest: effectiveRequest,
+        mode: activeMode,
+        toolName: action.type,
+        target: action.target?.accessible_name || action.reason || 'Webpage control',
+        parameters: { value: action.value, options: action.options },
+        status: actionResult.success ? 'SUCCESS' : 'FAILED',
+        result: actionResult.error || action.reason || (actionResult.success ? 'Action executed' : 'Failed'),
+        currentUrl: currentCtx.url,
+        currentDomain: currentCtx.domain,
+        pageTitle: currentCtx.title,
+      });
       setTaskState('VERIFYING');
       setLiveWorkingStatus('Verifying result...');
 
@@ -767,6 +804,18 @@ export default function App() {
       setLiveWorkingStatus(act.reason ? `${act.reason}...` : 'Performing on-device action...');
       try {
         const execRes = await MessagingService.executeBrowserAction(act);
+        RecareApiClient.recordAction({
+          userRequest: effectiveRequest,
+          mode: activeMode,
+          toolName: act.type,
+          target: act.target?.accessible_name || act.reason || 'Webpage control',
+          parameters: { value: act.value, options: act.options },
+          status: execRes.success ? 'SUCCESS' : 'FAILED',
+          result: execRes.error || act.reason || (execRes.success ? 'Action executed on-device' : 'Failed'),
+          currentUrl: currentCtx.url,
+          currentDomain: currentCtx.domain,
+          pageTitle: currentCtx.title,
+        });
         setTaskState('VERIFYING');
         await MessagingService.waitForPageSettle();
         setTaskState('COMPLETED');

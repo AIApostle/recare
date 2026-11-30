@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query, Header, He
 from sqlalchemy.ext.asyncio import AsyncSession
 from sse_starlette.sse import EventSourceResponse
 from app.database.session import get_db
-from app.schemas.task import TaskCreate, TaskResponse
+from app.schemas.task import TaskCreate, TaskResponse, RecordActionRequest
 from app.schemas.actions import ActionResult
 from app.schemas.safety import ApprovalResponse
 from app.schemas.page_context import PageContext
@@ -49,6 +49,31 @@ async def list_tasks(
     """List recent tasks for history and auditing with multi-tenant isolation."""
     resolved_tenant = tenant_id or x_device_id or x_tenant_id
     return await TaskService.list_tasks(db, limit=limit, offset=offset, tenant_id=resolved_tenant)
+
+@router.post("/record-action", response_model=TaskResponse, status_code=status.HTTP_201_CREATED)
+async def record_action(
+    payload: RecordActionRequest,
+    x_device_id: Optional[str] = Header(None, alias="X-Device-Id"),
+    x_tenant_id: Optional[str] = Header(None, alias="X-Tenant-Id"),
+    db: AsyncSession = Depends(get_db),
+):
+    """Record an executed tool call or browser action into task history."""
+    resolved_tenant = x_device_id or x_tenant_id
+    return await TaskService.record_action(db, payload, tenant_id=resolved_tenant)
+
+@router.delete("/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_task(
+    task_id: str,
+    x_device_id: Optional[str] = Header(None, alias="X-Device-Id"),
+    x_tenant_id: Optional[str] = Header(None, alias="X-Tenant-Id"),
+    db: AsyncSession = Depends(get_db),
+):
+    """Delete a task and its recorded steps."""
+    resolved_tenant = x_device_id or x_tenant_id
+    deleted = await TaskService.delete_task(db, task_id, tenant_id=resolved_tenant)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Task not found")
+    return None
 
 @router.get("/{task_id}", response_model=TaskResponse)
 async def get_task(
