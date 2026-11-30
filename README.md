@@ -3,6 +3,8 @@
 
 > **Core Principle:** *Software should adapt to people, not require people to adapt to software.*
 
+> 🚀 **Quick Start for Judges & Users (Install in 1 Minute)**: For fast installation and testing instructions without building from source, read [**INSTRUCTIONS.md**](INSTRUCTIONS.md) or download [`recare-chrome-extension.zip`](https://github.com/AIApostle/recare/releases/latest).
+
 Recare is an AI browser agent and accessibility assistant designed for Chrome and Chromium-based browsers. It helps users understand webpages, navigate unfamiliar software, and complete multi-step tasks using natural language, voice commands, and controlled browser execution.
 
 Recare is powered by a **Hybrid AI Architecture**: combining on-device **Gemini Nano 4** in Chrome for private, low-latency page understanding and cloud **Gemini** models via **Firebase AI Logic** (`firebase/ai`) and **Firebase App Check** for complex task planning and browser tool execution.
@@ -190,22 +192,69 @@ recare/
 
 ## Step-by-Step Local Setup & Judge Testing Guide
 
-### ⚡ Quick Start for Judges (Install in 60 Seconds — Zero Build Required)
+> 📄 **Looking for the standalone instruction sheet?** See [**INSTRUCTIONS.md**](INSTRUCTIONS.md) in the repository root.
 
-Judges can test Recare immediately without installing Node, Python, or building from source:
+### ⚡ INSTALLATION INSTRUCTIONS (In 1 Minute)
 
-1. **Download the Extension ZIP**:
-   * Download directly from GitHub Releases: [**`https://github.com/AIApostle/recare/releases/latest`**](https://github.com/AIApostle/recare/releases/latest)
-   * *(Or direct repository download: [**`recare-chrome-extension.zip`**](https://github.com/AIApostle/recare/raw/main/release/recare-chrome-extension.zip))*
-2. **Extract the ZIP file** to any folder on your computer.
-3. **Load into Google Chrome**:
-   * Open Chrome and navigate to `chrome://extensions`.
-   * Enable **Developer mode** in the top-right corner.
-   * Click **Load unpacked** in the top-left corner.
-   * Select the unzipped folder (containing `manifest.json`).
-4. **Start Testing**:
-   * Open the live hosted test bench: [**`https://userecare.vercel.app`**](https://userecare.vercel.app)
-   * Click the **Recare logo** in your Chrome toolbar (or press `Ctrl+Shift+U` / `Cmd+Shift+U`).
+#### Step 1: Download & Extract the Pre-Built Extension
+1. Download `recare-chrome-extension.zip` from GitHub Releases:
+   * **GitHub Releases**: [https://github.com/AIApostle/recare/releases/latest](https://github.com/AIApostle/recare/releases/latest)
+   * **Direct Download Link**: [https://github.com/AIApostle/recare/raw/main/release/recare-chrome-extension.zip](https://github.com/AIApostle/recare/raw/main/release/recare-chrome-extension.zip)
+2. Extract the downloaded `recare-chrome-extension.zip` file to any folder on your computer.
+
+#### Step 2: Load Extension into Chrome (Activate Developer Mode)
+1. In Google Chrome, open a new tab and paste this URL into your browser address bar:
+   `chrome://extensions/`
+2. Turn ON the **"Developer mode"** toggle switch in the top-right corner.
+3. Click the **"Load unpacked"** button in the top-left corner.
+4. Select the extracted folder (the folder containing `manifest.json`).
+5. In your Chrome toolbar, click the extensions puzzle piece icon and **PIN** the green Recare icon to your toolbar.
+
+#### Step 3: Open Recare
+1. Navigate to our hosted live test bench: [https://userecare.vercel.app](https://userecare.vercel.app)
+   *(You can also test on any live site such as Wikipedia, Devpost, or GitHub).*
+2. Click the green Recare icon in your toolbar, or press the accessibility shortcut:
+   **`Ctrl+Shift+U`** (**`Cmd+Shift+U`** on macOS).
+
+---
+
+### 🧪 RECOMMENDED TEST SCENARIOS FOR JUDGES
+
+#### 1. Page Understanding & Visual Spotlighting (Guide Mode)
+* **Navigate to**: [https://userecare.vercel.app/navigation.html](https://userecare.vercel.app/navigation.html)
+* **Type or say**: *"What page is this and what can I do here?"*  
+  *(Recare explains the interface structure in plain, accessible language).*
+* **Type or say**: *"Highlight the Download Latest Statement button"*  
+  *(Recare places an accessible green highlight ring with 20s auto-dismiss over the target).*
+
+#### 2. Autonomous Browser Actions (Auto Mode)
+* Switch to **"Auto"** mode using the pill selector under the header (or say *"switch to auto"*).
+* **Type or say**: *"Click on the Transactions tab"*  
+  *(Recare autonomously locates the tab, triggers the click, settles the DOM, and confirms).*
+* **Type or say**: *"Click download latest statement"*  
+  *(Recare clicks the button and displays the in-page confirmation banner).*
+
+#### 3. Online Web Search & Live Research
+* **Type or say**: *"Can you research the health benefits of eating blueberries online for me?"*  
+  *(Recare invokes its web search tool, queries the internet, and returns a structured research summary).*
+
+#### 4. Task History & Tool Call Inspection
+* Click the clock/counter icon in the header and switch to the **"Tasks"** tab.
+* Open any recorded task and expand **"Tool Calls"** to inspect each browser action (`CLICK`, `NAVIGATE`, `SEARCH`, `HIGHLIGHT`), target CSS selectors, parameters, execution timestamps, and success status.
+
+#### 5. Voice Interaction & Accessibility Settings
+* **Activating Voice Input**:
+  * **Option A (Microphone Button)**: In the chat input box at the bottom, click the Microphone icon. A menu appears where you can choose:
+    * **"Transcribe"** (dictates speech directly into the input box)
+    * **"Record & Send"** (sends audio directly to Gemini)
+    * **"Live Voice Chat"** (starts a continuous, hands-free conversational loop)
+  * **Option B (Text Command)**: In the message box, simply type *"enable voice"* or *"turn on voice"*.
+  * **Option C (Settings Menu)**: Click the Gear icon in the top header and toggle **"Voice Responses"** to ON.
+* **Read Aloud (TTS)**: Click the speaker icon on any assistant message to hear it read aloud immediately.
+* **Visual Accessibility**: Click the Gear icon in the header to adjust Text Size (Large/XL), High Contrast Mode, Dyslexia Font, or Speech Speed (0.5x - 2.0x).
+
+#### 6. Offline / On-Device Inference (Optional)
+If your system has Chrome Prompt API enabled (`chrome://flags/#prompt-api-for-gemini-nano`), open Settings and select **"Prefer On-Device (Gemini Nano)"** to experience 100% private, local page understanding without cloud transmission.
 
 ---
 
