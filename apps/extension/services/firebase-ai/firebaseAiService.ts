@@ -179,14 +179,17 @@ export class FirebaseAiService {
       : '';
 
     const localSystemPrompt = simplified
-      ? `You are Recare, an accessibility browser assistant. Explain in very simple, calm, plain language without jargon. NEVER output technical IDs like [elem_1] or HTML tags.`
-      : `You are Recare, an AI accessibility browser assistant. Answer clearly, accurately, and concisely in plain human language grounded in the webpage details. NEVER output technical IDs like [elem_1] or HTML tags.`;
+      ? `You are Recare, an accessibility browser assistant with full web research and search capabilities. Explain in very simple, calm, plain language without jargon. You can answer general questions and research any topic online beyond just the current webpage. NEVER refuse by saying you are only on this page. NEVER output technical IDs like [elem_1] or HTML tags.`
+      : `You are Recare, an AI accessibility browser assistant with full internet knowledge, online web search, and research capabilities. You are NOT confined to the current webpage: if the user asks you to research an external topic, explore the web, or ask general questions (e.g. nutrition, science, coding, health, news), answer comprehensively, accurately, and enthusiastically! NEVER refuse by saying you can only help on the current page or that you are on this specific website. Answer clearly and concisely in plain human language. NEVER output technical IDs like [elem_1] or HTML tags.`;
 
     const promptBody = userMessage?.trim()
-      ? `${localSystemPrompt}\n\nWebpage: ${title} (${domain})\nSections: ${headings || 'None'}\nVisible options: ${elements || 'General links'}${historyBlock}\nUser: ${userMessage.trim()}`
+      ? `${localSystemPrompt}\n\nCurrent browser tab: ${title} (${domain})\nSections: ${headings || 'None'}\nVisible options: ${elements || 'General links'}${historyBlock}\nUser: ${userMessage.trim()}`
       : `${localSystemPrompt}\n\nSummarize "${title}" (${domain}), sections (${headings}), and visible options (${elements}).`;
 
     const chatMessage = userMessage?.trim() || promptBody;
+    const isResearchOrDocQuery = /\b(research|investigate|study|analysis|report|doc|document|download|importance of|benefits of)\b/i.test(
+      userMessage?.trim() || ''
+    );
 
     const modeMap: Record<SelectedInferenceMode, InferenceMode> = {
       PREFER_IN_CLOUD: InferenceMode.PREFER_IN_CLOUD,
@@ -199,6 +202,40 @@ export class FirebaseAiService {
       selectedMode === 'ONLY_ON_DEVICE' || selectedMode === 'PREFER_ON_DEVICE'
         ? 'on_device'
         : 'in_cloud';
+
+    // Fast-path: When user explicitly requests research or document generation, route directly to Cloud Agent with live search and doc compiler
+    if (isResearchOrDocQuery && selectedMode !== 'ONLY_ON_DEVICE') {
+      try {
+        const backendRes = imageBase64
+          ? await RecareApiClient.sendChat(
+              chatMessage,
+              pageContext,
+              'guide',
+              simplified,
+              conversationHistory,
+              undefined,
+              imageBase64
+            )
+          : await RecareApiClient.sendChat(
+              chatMessage,
+              pageContext,
+              'guide',
+              simplified,
+              conversationHistory
+            );
+        if (backendRes?.reply && !backendRes.reply.includes('AI model is currently not available')) {
+          this.activeInferencePath = 'in_cloud';
+          return {
+            text: backendRes.reply,
+            inferenceSource: 'in_cloud',
+            modelUsed: 'Recare Cloud Agent (Live Web Search & Research Engine)',
+            generatedDocument: backendRes.generated_document,
+          };
+        }
+      } catch (err: any) {
+        console.info('[Recare] Cloud research engine note (falling back to hybrid):', err?.message);
+      }
+    }
 
     // 1. Primary path: Firebase AI Logic with native hybrid fallback to on-device Gemini Nano
     if (this.ai) {

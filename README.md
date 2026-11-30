@@ -82,20 +82,44 @@ Recare utilizes a hybrid visual and semantic screen-reading architecture:
 
 ## Firebase AI Logic & Hybrid AI Architecture
 
-Recare was architected specifically for Google's **#BuildHybridAI** challenge to bridge on-device privacy with cloud reasoning.
+Recare was architected specifically for Google's **#BuildHybridAI** challenge to bridge on-device edge privacy with cloud AI reasoning using the official `@firebase/ai` SDK.
 
 ### Where Firebase AI Logic is Implemented:
-* **Core Service (`apps/extension/services/firebase-ai/firebaseAiService.ts`)**:
-  - Initializes Firebase AI (`getAI`, `GoogleAIBackend`) with Google AI credentials.
-  - Configures multi-tier inference modes: `InferenceMode.ONLY_ON_DEVICE`, `InferenceMode.PREFER_ON_DEVICE`, and `InferenceMode.PREFER_IN_CLOUD`.
-  - Defines browser agent function-calling schemas (`RECARE_BROWSER_TOOLS` for `inspect_page`, `highlight_element`, `click_element`, `fill_input`, `navigate_page`, `scroll_page`).
-* **Prompt API & On-Device Detection (`apps/extension/services/firebase-ai/nanoDetector.ts`)**:
-  - Queries Chrome's built-in AI runtime across W3C standard `LanguageModel` and `window.ai.languageModel`.
-  - Tracks availability states (`readily`, `downloadable`, `downloading`, `unsupported`).
+
+The entire client-side AI orchestration layer is implemented inside [`apps/extension/services/firebase-ai/`](file:///home/ai-apostle/Projects/recare/apps/extension/services/firebase-ai):
+
+* **Core AI Service (`apps/extension/services/firebase-ai/firebaseAiService.ts`)**:
+  - Initializes Firebase AI using `getAI(app, { backend: new GoogleAIBackend() })`.
+  - Configures multi-tier hybrid inference via `InferenceMode`:
+    - `InferenceMode.PREFER_IN_CLOUD`: Prioritizes Gemini cloud models while automatically falling back to Chrome's local Gemini Nano if offline or network throttled.
+    - `InferenceMode.PREFER_ON_DEVICE`: Prioritizes Chrome's built-in Gemini Nano for maximum privacy, falling back to cloud models when complex planning or multimodal vision is required.
+    - `InferenceMode.ONLY_ON_DEVICE`: Strict privacy mode that guarantees zero DOM or user text is sent outside the browser.
+  - Declares native function-calling tool schemas (`RECARE_BROWSER_TOOLS`) for browser actions:
+    - `inspect_page`: Gathers active tab headings, interactive controls, and viewport state.
+    - `highlight_element`: Triggers visual high-contrast bounding boxes with 20-second auto-dismissal.
+    - `click_element`: Interacts with buttons, links, tabs, and toggles.
+    - `fill_input`: Enters sanitized text into input fields and textareas.
+    - `navigate_page`: Navigates to URLs, searches Google, or triggers browser history navigation (`__BACK__`, `__FORWARD__`, `__RELOAD__`, `__HOME__`, `__NEW_TAB__`).
+    - `scroll_page`: Scrolls the viewport up or down by pixel deltas.
+* **Firebase Client Config (`apps/extension/services/firebase-ai/firebaseConfig.ts`)**:
+  - Centralizes project credentials (`apiKey`, `projectId`, `authDomain`, `appId`, `appCheckDebugToken`).
+  - Seamlessly pulls from Vite environment variables (`import.meta.env`) with built-in production fallbacks.
+* **On-Device Detection (`apps/extension/services/firebase-ai/nanoDetector.ts`)**:
+  - Probes Chrome's built-in AI runtime across W3C standard `LanguageModel` and `window.ai.languageModel`.
+  - Tracks real-time availability states (`readily`, `downloadable`, `downloading`, `unsupported`).
 * **Firebase App Check (`apps/extension/services/firebase-ai/appCheck.ts`)**:
-  - Protects AI logic endpoints with App Check token attestation.
-* **On-Device Planner (`FirebaseAiService.planLocalAction`)**:
-  - Resolves browser-level actions (tabs, history, reload, forms, search) entirely in-browser when running on-device.
+  - Integrates Firebase App Check with custom debug attestation tokens to protect cloud Gemini endpoints against unauthorized abuse or automated scraping.
+
+---
+
+### Testing Locally: Do You Need Credentials or Is It Baked In?
+
+> [!IMPORTANT]
+> **NO CREDENTIALS ARE REQUIRED TO TEST THE EXTENSION LOCALLY!**
+> 
+> * **Pre-Configured & Baked In**: Working Firebase AI Logic credentials, Firebase App Check tokens, and the default cloud backend endpoint (`https://recare.onrender.com`) are **baked directly into the compiled extension** (`apps/extension/.output/chrome-mv3` and `recareextension-0.1.0-chrome.zip`).
+> * **Instant Out-of-the-Box Testing**: Reviewers, judges, and developers can simply clone the repo, run `chrome://extensions` -> **Load unpacked** on `apps/extension/.output/chrome-mv3` (or extract the zip), and **immediately start interacting with Recare with zero API keys or environment configuration required**.
+> * **Optional Custom Setup**: If you wish to build from scratch with your own Firebase project or run your own local FastAPI agent backend, you can simply edit `apps/extension/.env` and `backend/.env`.
 
 ### What Happens Based on User Hardware (GPU vs. CPU):
 
@@ -210,6 +234,9 @@ VITE_FIREBASE_MESSAGING_SENDER_ID=489837323041
 VITE_FIREBASE_APP_ID=1:489837323041:web:31b586adceff14f2505460
 VITE_FIREBASE_APPCHECK_DEBUG_TOKEN=B6BF7085-A92B-4710-8F59-490B70F5FCC2
 ```
+
+> [!TIP]
+> **Testing without running a local backend**: You can test the extension immediately without running any Python backend by using the pre-built extension in `apps/extension/.output/chrome-mv3` or keeping `VITE_RECARE_API_URL=https://recare.onrender.com`. All Firebase AI credentials and cloud endpoints are pre-baked into the extension build.
 
 ---
 

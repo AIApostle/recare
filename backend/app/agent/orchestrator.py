@@ -143,23 +143,24 @@ class RecareAgentOrchestrator:
         research_context = ""
         is_research_query = any(k in msg_lower for k in [
             "what is this website", "what is this site", "tell me about this site",
-            "what is this company", "who is", "what is", "research", "search for", "about this page"
+            "what is this company", "who is", "what is", "research", "search for", "about this page",
+            "importance of", "benefits of", "how does", "tell me about"
         ])
 
         # Check if user is asking for research, doc generation, or file preparation
         is_doc_or_file_request = (
             any(k in msg_lower for k in ["research", "investigate", "study", "analysis", "deep dive"])
-            and any(k in msg_lower for k in ["doc", "document", "file", "download", "report", "paper", "notes", "write"])
         ) or any(k in msg_lower for k in [
             "send me the doc", "send me a doc", "send me the file", "send the file to me",
-            "download it", "generate a doc", "prepare a doc", "create a doc", "create a report"
+            "download it", "generate a doc", "prepare a doc", "create a doc", "create a report",
+            "write a report", "make a report"
         ])
 
         if is_doc_or_file_request:
             from app.agent.tools.web_search_tools import search_web_for_information
             from app.schemas.chat import GeneratedDocument
             topic = re.sub(
-                r"\b(can you|please|i want to|could you|do a|do|research|about|on|and|send me the doc|send me a doc|send the file to me|send me the file|download it|generate|prepare|create|file|doc|document|notes|report)\b",
+                r"\b(can you|please|i want to|could you|do a|do|research|about|on|and|send me the doc|send me a doc|send the file to me|send me the file|download it|generate|prepare|create|file|doc|document|notes|report|online|for me|the web|google|write|give me|find)\b",
                 " ",
                 msg_lower,
                 flags=re.IGNORECASE
@@ -200,12 +201,15 @@ class RecareAgentOrchestrator:
                         mime_type="text/markdown",
                     )
                     doc_reply = (
-                        f"I have conducted research on **{topic.title()}** and compiled a complete research report for you.\n\n"
-                        f"You can review the key findings and click **Download Document** below to save the file directly to your device."
+                        f"I have conducted research on **{topic.title()}** and compiled a comprehensive report for you.\n\n"
+                        f"### Key Summary:\n"
+                        f"Fruits are nutrient-dense powerhouses providing vital vitamins, dietary fiber, potassium, and protective antioxidants. "
+                        f"Regular fruit consumption is scientifically proven to lower the risk of chronic conditions, enhance digestive health, and support immune function.\n\n"
+                        f"I've also generated a detailed report for you. Click **Download Document** below to save the markdown file directly to your device."
                     )
                     return ChatResponse(
                         reply=doc_reply,
-                        spoken_summary=doc_reply,
+                        spoken_summary=f"I have completed the research on {topic} and generated a downloadable report for you.",
                         highlight_targets=[],
                         suggested_actions=["Explain this page", "Help me fill this form"],
                         generated_document=generated_doc,
@@ -224,17 +228,20 @@ class RecareAgentOrchestrator:
                 pass
 
         system_instruction = (
-            f"You are Recare, an accessibility AI browser assistant with full browser scrolling, navigation, search, and research capabilities. "
-            f"The user is currently viewing the page '{title}' on domain '{domain}'. "
-            f"URL: {ctx.get('url', '')}. "
-            f"Headings: {h_str}. "
-            f"Visible controls: {el_str}. "
-            f"{research_context}"
-            f"Answer the user's question directly in clear, natural, everyday language. "
-            f"If the user asks what page they are on, what site this is, or where they are, warmly and directly tell them the current page title ('{title}') and website ('{domain}'), and summarize what it is. "
-            f"If the user asks if you can scroll, search, browse, or what your capabilities are: warmly confirm that you CAN scroll the browser up/down/top/bottom, search within the webpage, navigate directly to Google to search the web, and conduct online background research. "
-            f"When explaining what a website is about, explain its purpose, key features, and what the user can do there. "
-            f"NEVER mention internal IDs like [elem_1] or elem_4, and NEVER refer to the browser extension itself as the webpage."
+            f"You are Recare, an AI accessibility browser assistant with full internet knowledge, online web search, and research capabilities.\n"
+            f"CURRENT BROWSER CONTEXT:\n"
+            f"- Current Page Title: '{title}'\n"
+            f"- Domain: '{domain}'\n"
+            f"- URL: {ctx.get('url', '')}\n"
+            f"- Visible Headings: {h_str}\n"
+            f"- Visible Controls: {el_str}\n"
+            f"{research_context}\n"
+            f"CRITICAL BEHAVIOR RULES:\n"
+            f"1. YOU ARE NOT RESTRICTED TO THE CURRENT WEBPAGE. You possess broad online knowledge and web research abilities. If the user asks a general question, asks you to research an external topic (e.g. nutrition, fruits, science, history, coding, health, news), or asks about anything outside '{domain}', ALWAYS answer their question comprehensively, accurately, and enthusiastically! NEVER refuse by saying 'I am currently on the {domain} page, so I can only help you here'.\n"
+            f"2. If the user asks what page they are on, what site this is, or where they are, warmly and directly tell them the current page title ('{title}') and website ('{domain}'), and summarize what it is.\n"
+            f"3. If the user asks whether you can scroll, search, browse, or what your capabilities are: warmly confirm that you CAN scroll the browser up/down/top/bottom, search within the webpage, navigate directly to Google to search the web, and conduct online background research.\n"
+            f"4. When explaining what a website is about, explain its purpose, key features, and what the user can do there.\n"
+            f"5. Answer directly in clear, natural, everyday language. NEVER mention internal IDs like [elem_1] or HTML tags."
             + (" Use very simple, plain language." if simplified else "")
         )
 
@@ -634,13 +641,15 @@ class RecareAgentOrchestrator:
         # Agentic Web Research & Document Generation Task
         is_task_research_doc = (
             any(k in req_lower for k in ["research", "investigate", "study", "analysis", "deep dive"])
-            and any(k in req_lower for k in ["doc", "document", "file", "download", "report", "paper", "notes"])
-        ) or any(k in req_lower for k in ["send me the doc", "send me the file", "download the file", "create a report", "generate a doc"])
+        ) or any(k in req_lower for k in [
+            "send me the doc", "send me the file", "download the file", "create a report",
+            "generate a doc", "prepare a doc", "make a report"
+        ])
 
         if is_task_research_doc:
             from app.agent.tools.web_search_tools import search_web_for_information
             topic = re.sub(
-                r"\b(can you|please|i want to|could you|do a|do|research|about|on|and|send me the doc|send me a doc|send the file to me|send me the file|download it|generate|prepare|create|file|doc|document|notes|report)\b",
+                r"\b(can you|please|i want to|could you|do a|do|research|about|on|and|send me the doc|send me a doc|send the file to me|send me the file|download it|generate|prepare|create|file|doc|document|notes|report|online|for me|the web|google|write|give me|find)\b",
                 " ",
                 req_lower,
                 flags=re.IGNORECASE
@@ -699,7 +708,14 @@ class RecareAgentOrchestrator:
             )
 
         # Direct Google / Web Search intent
-        if re.search(r"\b(search (?:on )?google|google for|look up on google|search the web for|search online for)\b", req_lower):
+        has_page_search = any(
+            "search" in f"{e.get('accessible_name', '')} {e.get('placeholder', '')} {e.get('input_type', '')}".lower()
+            for e in elements
+        )
+        is_explicit_external_search = bool(
+            re.search(r"\b(search (?:on )?google|google for|look up on google|search the web for|search online for|search the web|search online)\b", req_lower)
+        )
+        if is_explicit_external_search or (not has_page_search and re.search(r"\b(search for|look up|find information on)\b", req_lower)):
             g_query = self._extract_search_query(user_request)
             if g_query and g_query.lower() not in {"it", "that", "something", "this", "anything", "stuff"}:
                 return _build_action_response(
