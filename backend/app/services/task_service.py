@@ -3,7 +3,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Optional, Dict, Any, List
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, delete
+from sqlalchemy import select, func, delete, or_
 from sqlalchemy.orm import selectinload
 from app.models.task import TaskModel, ActionStepModel, ApprovalRecordModel
 from app.schemas.task import TaskCreate, TaskResponse, TaskState, ToolCallRecord, RecordActionRequest
@@ -102,7 +102,7 @@ class TaskService:
     ) -> List[TaskResponse]:
         query = select(TaskModel).options(selectinload(TaskModel.action_steps))
         if tenant_id:
-            query = query.where(TaskModel.tenant_id == tenant_id)
+            query = query.where(or_(TaskModel.tenant_id == tenant_id, TaskModel.tenant_id.is_(None)))
         result = await db.execute(
             query.order_by(TaskModel.created_at.desc()).limit(limit).offset(offset)
         )
@@ -128,7 +128,7 @@ class TaskService:
     ) -> Optional[TaskResponse]:
         query = select(TaskModel).options(selectinload(TaskModel.action_steps)).where(TaskModel.id == task_id)
         if tenant_id:
-            query = query.where(TaskModel.tenant_id == tenant_id)
+            query = query.where(or_(TaskModel.tenant_id == tenant_id, TaskModel.tenant_id.is_(None)))
         result = await db.execute(query)
         task = result.scalar_one_or_none()
         if not task:
@@ -150,7 +150,7 @@ class TaskService:
     async def delete_task(db: AsyncSession, task_id: str, tenant_id: Optional[str] = None) -> bool:
         query = select(TaskModel).where(TaskModel.id == task_id)
         if tenant_id:
-            query = query.where(TaskModel.tenant_id == tenant_id)
+            query = query.where(or_(TaskModel.tenant_id == tenant_id, TaskModel.tenant_id.is_(None)))
         result = await db.execute(query)
         task = result.scalar_one_or_none()
         if not task:
@@ -315,6 +315,8 @@ class TaskService:
             db.add(task)
         else:
             task.completion_summary = action_summary
+            if tenant_id and not task.tenant_id:
+                task.tenant_id = tenant_id
             if payload.status == "FAILED":
                 task.state = "FAILED"
 
