@@ -91,8 +91,8 @@ Run in your project root:
 pnpm zip
 ```
 This produces:
-`apps/extension/.output/recareextension-0.1.0-chrome.zip`
+`release/recare-chrome-extension.zip` (or `apps/extension/.output/recare-chrome-extension.zip`)
 
 ### Step 3: Distribution
 - **For Testers / Judges**: They download the `.zip`, unzip it, and load it via `chrome://extensions` -> **Load unpacked**.
-- **For Chrome Web Store**: Upload `recareextension-0.1.0-chrome.zip` directly to the [Chrome Developer Dashboard](https://chrome.google.com/webstore/devcenter).
+- **For Chrome Web Store**: Upload `recare-chrome-extension.zip` directly to the [Chrome Developer Dashboard](https://chrome.google.com/webstore/devcenter).

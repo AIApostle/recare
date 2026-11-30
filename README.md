@@ -116,7 +116,7 @@ The entire client-side AI orchestration layer is implemented inside [`apps/exten
 
 For immediate testing, download or load the pre-built, production-ready extension directly:
 
-* **Direct Download Extension ZIP**: [`release/recareextension-0.1.0-chrome.zip`](release/recareextension-0.1.0-chrome.zip)
+* **Direct Download Extension ZIP**: [`release/recare-chrome-extension.zip`](release/recare-chrome-extension.zip)
 * **Release Folder**: [`release/`](release/)
 * **Live Hosted Test Bench**: [https://userecare.vercel.app](https://userecare.vercel.app) *(Demo controls: [`navigation.html`](apps/web/public/navigation.html))*
 
@@ -145,7 +145,7 @@ For immediate testing, download or load the pre-built, production-ready extensio
 > [!IMPORTANT]
 > **NO CREDENTIALS ARE REQUIRED TO TEST THE EXTENSION LOCALLY!**
 > 
-> * **Pre-Configured & Baked In**: Working Firebase AI Logic credentials, Firebase App Check tokens, and the default cloud backend endpoint (`https://recare.onrender.com`) are **baked directly into the compiled extension** (`apps/extension/.output/chrome-mv3` and `recareextension-0.1.0-chrome.zip`).
+> * **Pre-Configured & Baked In**: Working Firebase AI Logic credentials, Firebase App Check tokens, and the default cloud backend endpoint (`https://recare.onrender.com`) are **baked directly into the compiled extension** (`apps/extension/.output/chrome-mv3` and `recare-chrome-extension.zip`).
 > * **Instant Out-of-the-Box Testing**: Reviewers, judges, and developers can simply clone the repo, run `chrome://extensions` -> **Load unpacked** on `apps/extension/.output/chrome-mv3` (or extract the zip), and **immediately start interacting with Recare with zero API keys or environment configuration required**.
 > * **Optional Custom Setup**: If you wish to build from scratch with your own Firebase project or run your own local FastAPI agent backend, you can simply edit `apps/extension/.env` and `backend/.env`.
 
@@ -196,7 +196,7 @@ Judges can test Recare immediately without installing Node, Python, or building 
 
 1. **Download the Extension ZIP**:
    * Download directly from GitHub Releases: [**`https://github.com/AIApostle/recare/releases/latest`**](https://github.com/AIApostle/recare/releases/latest)
-   * *(Or direct repository download: [**`recareextension-0.1.0-chrome.zip`**](https://github.com/AIApostle/recare/raw/main/release/recareextension-0.1.0-chrome.zip))*
+   * *(Or direct repository download: [**`recare-chrome-extension.zip`**](https://github.com/AIApostle/recare/raw/main/release/recare-chrome-extension.zip))*
 2. **Extract the ZIP file** to any folder on your computer.
 3. **Load into Google Chrome**:
    * Open Chrome and navigate to `chrome://extensions`.
