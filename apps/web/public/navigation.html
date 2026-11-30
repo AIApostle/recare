@@ -28,7 +28,12 @@
   <div id="panel-0" class="panel active">
     <h2>Account Overview</h2>
     <p>Your current account balance is $12,450.00.</p>
-    <button class="btn" id="btn-download-statement" onclick="alert('Statement download initiated.')">Download Latest Statement</button>
+    <div style="margin-top: 16px;">
+      <button class="btn" id="btn-download-statement" onclick="initiateDownload()">Download Latest Statement</button>
+      <div id="download-status" role="status" aria-live="polite" style="display:none; margin-top: 12px; padding: 12px 16px; background: #ecfdf5; border: 1px solid #10b981; border-radius: 8px; color: #065f46; font-size: 14px; font-weight: 500;">
+        ✓ Statement download initiated. Your latest account statement is being prepared.
+      </div>
+    </div>
   </div>
 
   <div id="panel-1" class="panel">
@@ -45,6 +50,13 @@
     function switchTab(index) {
       document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === index));
       document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === index));
+    }
+
+    function initiateDownload() {
+      const el = document.getElementById('download-status');
+      if (el) {
+        el.style.display = 'block';
+      }
     }
   </script>
 </body>
