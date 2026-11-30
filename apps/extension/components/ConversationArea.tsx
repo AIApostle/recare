@@ -1,6 +1,6 @@
 import React from 'react';
 import { ChatMessageItem, GeneratedDocument } from '../types';
-import { Bot, Volume2, FileText, Download, Copy, Check } from 'lucide-react';
+import { Eye, Volume2, FileText, Download, Copy, Check } from 'lucide-react';
 import { VoiceService } from '../services/voice';
 
 export type { ChatMessageItem };
@@ -51,8 +51,8 @@ export const ConversationArea: React.FC<ConversationAreaProps> = ({
       {/* Empty State Onboarding */}
       {messages.length === 0 && (
         <div className="text-center py-10 px-2 space-y-3">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 text-emerald-700 flex items-center justify-center border border-emerald-100 shadow-xs">
-            <Bot className="w-6 h-6" />
+          <div className="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-white flex items-center justify-center shadow-md shadow-emerald-500/10">
+            <Eye className="w-6 h-6 text-white" aria-hidden="true" />
           </div>
           <div className="space-y-1">
             <h2 className="text-sm font-semibold text-zinc-900 tracking-tight">How can Recare help you?</h2>
@@ -84,8 +84,8 @@ export const ConversationArea: React.FC<ConversationAreaProps> = ({
           }`}
         >
           {msg.sender === 'assistant' && (
-            <div className="w-7 h-7 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center flex-shrink-0 mt-0.5 border border-emerald-100">
-              <Bot className="w-4 h-4" />
+            <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-white flex items-center justify-center flex-shrink-0 mt-0.5 shadow-xs">
+              <Eye className="w-4 h-4 text-white" aria-hidden="true" />
             </div>
           )}
 
