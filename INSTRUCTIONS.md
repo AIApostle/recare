@@ -66,5 +66,20 @@
 
 ---
 
-## 💡 OFFLINE / ON-DEVICE INFERENCE (OPTIONAL)
-If your system has Chrome Prompt API enabled (`chrome://flags/#prompt-api-for-gemini-nano`), open Settings and select **"Prefer On-Device (Gemini Nano)"** to experience 100% private, local page understanding without cloud transmission.
+## 💡 OFFLINE / ON-DEVICE INFERENCE (GEMINI NANO)
+
+Recare supports **100% private, on-device AI inference** using Chrome's built-in **Gemini Nano** via the Chrome Prompt API.
+
+> 📖 **Full Detailed Guide:** See [**LOCAL_MODEL_SETUP.md**](LOCAL_MODEL_SETUP.md) for complete hardware requirements, flags, and troubleshooting.
+
+### Quick Setup Steps:
+1. **Enable Flags in Chrome**:
+   * Open `chrome://flags/#prompt-api-for-gemini-nano` → Set to **Enabled**.
+   * Open `chrome://flags/#optimization-guide-on-device-model` → Set to **Enabled BypassPerfRequirement** *(avoids config errors on laptops/Linux)*.
+   * Click **Relaunch** to restart Chrome.
+2. **Download Model Weights**:
+   * Open `chrome://components` in Chrome.
+   * Locate **"Optimization Guide On Device Model"** and click **"Check for update"** until the version changes from `0.0.0.0` to a current version number.
+3. **Activate in Recare**:
+   * Open Recare Settings (Gear icon) → select **"Prefer On-Device (Gemini Nano)"** or check **"Only Use Local Model"** for strict 100% offline privacy.
+   * Click **"Test Local Model"** to verify on-device inference!

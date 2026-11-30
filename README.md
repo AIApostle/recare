@@ -254,7 +254,7 @@ recare/
 * **Visual Accessibility**: Click the Gear icon in the header to adjust Text Size (Large/XL), High Contrast Mode, Dyslexia Font, or Speech Speed (0.5x - 2.0x).
 
 #### 6. Offline / On-Device Inference (Optional)
-If your system has Chrome Prompt API enabled (`chrome://flags/#prompt-api-for-gemini-nano`), open Settings and select **"Prefer On-Device (Gemini Nano)"** to experience 100% private, local page understanding without cloud transmission.
+If your system has Chrome Prompt API enabled (`chrome://flags/#prompt-api-for-gemini-nano`), open Settings and select **"Prefer On-Device (Gemini Nano)"** to experience 100% private, local page understanding without cloud transmission. For a comprehensive walkthrough and troubleshooting, see [LOCAL_MODEL_SETUP.md](LOCAL_MODEL_SETUP.md).
 
 ---
 
@@ -432,17 +432,20 @@ This serves interactive accessibility test pages at `http://localhost:3000`.
 
 ---
 
-### 10. Enabling Local Gemini Nano in Chrome (Optional for GPU Systems)
+### 10. Enabling Local Gemini Nano in Chrome (Optional for On-Device Privacy)
 
-If your computer has a dedicated GPU (NVIDIA, AMD, or Apple Silicon), you can enable Chrome's on-device Gemini Nano:
+> 📖 **Full Step-by-Step Guide**: See [LOCAL_MODEL_SETUP.md](LOCAL_MODEL_SETUP.md) for detailed instructions, hardware criteria, and troubleshooting tips.
+
+If you wish to test Chrome's built-in on-device Gemini Nano without sending page context to cloud servers:
 1. Open Chrome and navigate to `chrome://flags/#prompt-api-for-gemini-nano`. Set it to **Enabled**.
 2. Navigate to `chrome://flags/#optimization-guide-on-device-model`. Set it to **Enabled BypassPerfRequirement**.
 3. Relaunch Chrome.
-4. Go to `chrome://components`, locate **Optimization Guide On Device Model**, and click **Check for update**.
-5. Once downloaded, Recare will automatically detect and prioritize `⚡ on_device` inference.
+4. Go to `chrome://components`, locate **Optimization Guide On Device Model**, and click **Check for update** (requires ~22 GB free disk space buffer).
+5. Open Recare Settings (Gear icon) -> Under Inference Mode select **"Prefer On-Device (Gemini Nano)"**.
+6. Once downloaded, Recare automatically detects `⚡ on_device` inference with zero latency!
 
 > [!NOTE]
-> If your system has no dedicated GPU (CPU-only), Chrome skips on-device Nano to prevent browser lag. Recare automatically handles this: it routes queries through Cloud AI seamlessly with zero manual configuration.
+> If your system does not meet hardware requirements or has no dedicated GPU, Chrome skips on-device Nano to prevent browser lag. Recare automatically handles this: it routes queries through Cloud AI seamlessly with zero manual configuration. Detailed bypass instructions are available in [LOCAL_MODEL_SETUP.md](LOCAL_MODEL_SETUP.md).
 
 ---
 
