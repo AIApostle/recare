@@ -86,9 +86,9 @@ Recare was architected specifically for Google's **#BuildHybridAI** challenge to
 
 ### Where Firebase AI Logic is Implemented:
 
-The entire client-side AI orchestration layer is implemented inside [`apps/extension/services/firebase-ai/`](file:///home/ai-apostle/Projects/recare/apps/extension/services/firebase-ai):
+The entire client-side AI orchestration layer is implemented inside [`apps/extension/services/firebase-ai/`](apps/extension/services/firebase-ai/):
 
-* **Core AI Service (`apps/extension/services/firebase-ai/firebaseAiService.ts`)**:
+* **Core AI Service ([`apps/extension/services/firebase-ai/firebaseAiService.ts`](apps/extension/services/firebase-ai/firebaseAiService.ts))**:
   - Initializes Firebase AI using `getAI(app, { backend: new GoogleAIBackend() })`.
   - Configures multi-tier hybrid inference via `InferenceMode`:
     - `InferenceMode.PREFER_IN_CLOUD`: Prioritizes Gemini cloud models while automatically falling back to Chrome's local Gemini Nano if offline or network throttled.
@@ -101,14 +101,42 @@ The entire client-side AI orchestration layer is implemented inside [`apps/exten
     - `fill_input`: Enters sanitized text into input fields and textareas.
     - `navigate_page`: Navigates to URLs, searches Google, or triggers browser history navigation (`__BACK__`, `__FORWARD__`, `__RELOAD__`, `__HOME__`, `__NEW_TAB__`).
     - `scroll_page`: Scrolls the viewport up or down by pixel deltas.
-* **Firebase Client Config (`apps/extension/services/firebase-ai/firebaseConfig.ts`)**:
+* **Firebase Client Config ([`apps/extension/services/firebase-ai/firebaseConfig.ts`](apps/extension/services/firebase-ai/firebaseConfig.ts))**:
   - Centralizes project credentials (`apiKey`, `projectId`, `authDomain`, `appId`, `appCheckDebugToken`).
   - Seamlessly pulls from Vite environment variables (`import.meta.env`) with built-in production fallbacks.
-* **On-Device Detection (`apps/extension/services/firebase-ai/nanoDetector.ts`)**:
+* **On-Device Detection ([`apps/extension/services/firebase-ai/nanoDetector.ts`](apps/extension/services/firebase-ai/nanoDetector.ts))**:
   - Probes Chrome's built-in AI runtime across W3C standard `LanguageModel` and `window.ai.languageModel`.
   - Tracks real-time availability states (`readily`, `downloadable`, `downloading`, `unsupported`).
-* **Firebase App Check (`apps/extension/services/firebase-ai/appCheck.ts`)**:
+* **Firebase App Check ([`apps/extension/services/firebase-ai/appCheck.ts`](apps/extension/services/firebase-ai/appCheck.ts))**:
   - Integrates Firebase App Check with custom debug attestation tokens to protect cloud Gemini endpoints against unauthorized abuse or automated scraping.
+
+---
+
+### 📦 Pre-Built Extension ZIP & Key Technology Links
+
+For immediate testing, download or load the pre-built, production-ready extension directly:
+
+* **Direct Download Extension ZIP**: [`release/recareextension-0.1.0-chrome.zip`](release/recareextension-0.1.0-chrome.zip)
+* **Release Folder**: [`release/`](release/)
+* **Live Hosted Test Bench**: [https://userecare.vercel.app](https://userecare.vercel.app) *(Demo controls: [`navigation.html`](apps/web/public/navigation.html))*
+
+#### Key Technology Implementation Files
+
+| Component / Technology | File Location & Link | Purpose |
+| :--- | :--- | :--- |
+| **Firebase AI Logic (`@firebase/ai`)** | [`apps/extension/services/firebase-ai/`](apps/extension/services/firebase-ai/) | Client-side hybrid AI initialization, routing & tool calling |
+| **Firebase App Check** | [`appCheck.ts`](apps/extension/services/firebase-ai/appCheck.ts) | Attestation & API endpoint security |
+| **On-Device Gemini Nano Detector** | [`nanoDetector.ts`](apps/extension/services/firebase-ai/nanoDetector.ts) | Chrome Prompt API availability & hardware detection |
+| **DOM Tree Extractor** | [`domExtractor.ts`](apps/extension/entrypoints/content/domExtractor.ts) | Semantic interactive tree, ARIA labels & privacy sanitization |
+| **Visual Element Highlighter** | [`domHighlighter.ts`](apps/extension/entrypoints/content/domHighlighter.ts) | High-contrast visual focus rings with 20s auto-dismissal |
+| **Sandboxed DOM Action Executor** | [`domExecutor.ts`](apps/extension/entrypoints/content/domExecutor.ts) | Synthetic clicks, form inputs, and window scrolling |
+| **Agent Orchestrator** | [`orchestrator.py`](backend/app/agent/orchestrator.py) | Python Strands Agent multi-step task planning |
+| **Browser Execution Tools** | [`browser_tools.py`](backend/app/agent/tools/browser_tools.py) | Tool implementations (`CLICK`, `FILL`, `SCROLL`, `NAVIGATE`) |
+| **Web Search & Online Research** | [`search_tools.py`](backend/app/agent/tools/search_tools.py) | DuckDuckGo & Wikipedia autonomous web research |
+| **Safety Policy Engine** | [`policy_engine.py`](backend/app/security/policy_engine.py) | Risk assessment & human-in-the-loop approval gating |
+| **Tasks & Tool Call Inspector** | [`TaskHistory.tsx`](apps/extension/components/TaskHistory.tsx) | UI for inspecting tool calls, targets, parameters & status |
+| **Persistent Task & Tool DB** | [`task_service.py`](backend/app/services/task_service.py) & [`storage.ts`](apps/extension/services/storage.ts) | Multi-tenant SQLite database and extension local storage |
+| **Multimodal Voice (TTS/STT)** | [`voice.ts`](apps/extension/services/voice.ts) | Web Speech API text-to-speech and speech-to-text |
 
 ---
 
