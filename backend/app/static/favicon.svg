@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="recareGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#047857" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+  <!-- Background rounded squircle -->
+  <rect width="64" height="64" rx="16" fill="url(#recareGrad)" />
+  <!-- Eye contour -->
+  <path d="M 11 32 C 18 19, 46 19, 53 32 C 46 45, 18 45, 11 32 Z" 
+        fill="none" 
+        stroke="#ffffff" 
+        stroke-width="5" 
+        stroke-linecap="round" 
+        stroke-linejoin="round" />
+  <!-- Iris & Pupil -->
+  <circle cx="32" cy="32" r="7.5" fill="#ffffff" />
+  <circle cx="32" cy="32" r="3.8" fill="#047857" />
+</svg>
