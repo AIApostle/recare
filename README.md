@@ -188,9 +188,30 @@ recare/
 
 ---
 
-## Step-by-Step Local Setup Guide
+## Step-by-Step Local Setup & Judge Testing Guide
 
-Follow this guide to set up and run Recare entirely on your local machine.
+### ⚡ Quick Start for Judges (Install in 60 Seconds — Zero Build Required)
+
+Judges can test Recare immediately without installing Node, Python, or building from source:
+
+1. **Download the Extension ZIP**:
+   * Download directly from GitHub Releases: [**`https://github.com/AIApostle/recare/releases/latest`**](https://github.com/AIApostle/recare/releases/latest)
+   * *(Or direct repository download: [**`recareextension-0.1.0-chrome.zip`**](https://github.com/AIApostle/recare/raw/main/release/recareextension-0.1.0-chrome.zip))*
+2. **Extract the ZIP file** to any folder on your computer.
+3. **Load into Google Chrome**:
+   * Open Chrome and navigate to `chrome://extensions`.
+   * Enable **Developer mode** in the top-right corner.
+   * Click **Load unpacked** in the top-left corner.
+   * Select the unzipped folder (containing `manifest.json`).
+4. **Start Testing**:
+   * Open the live hosted test bench: [**`https://userecare.vercel.app`**](https://userecare.vercel.app)
+   * Click the **Recare logo** in your Chrome toolbar (or press `Ctrl+Shift+U` / `Cmd+Shift+U`).
+
+---
+
+### Full Local Developer Setup Guide (Optional)
+
+Follow this guide if you wish to run the local FastAPI backend server or compile the extension from source.
 
 ### 1. System Requirements & Prerequisites
 Before starting, ensure you have the following installed:
